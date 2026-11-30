@@ -178,7 +178,7 @@ FeaturePlot_with_names <- function(seuratObj, features, name_by, reduction = "um
   
   reduction_names <- colnames(Embeddings(seuratObj, reduction = reduction))[1:2]
   
-  to_plot <- FetchData(seuratObj, slot = slot, layer = layer, assay = assay, vars = c(features, reduction_names))%>%
+  to_plot <- FetchData(seuratObj, layer = layer, assay = assay, vars = c(features, reduction_names))%>%
     rownames_to_column("cell") %>%
     pivot_longer(cols = any_of(unname(features)), names_to = "gene_id", values_to = "expression") %>%
     mutate(gene_name = seuratObj[["RNA"]]@meta.data[gene_id,name_by]) %>%
@@ -199,7 +199,7 @@ FeaturePlot_with_names <- function(seuratObj, features, name_by, reduction = "um
       labs(color = NULL, title = gene_name, subtitle = gene, 
                     x = paste0(reduction, "_1"), y = paste0(reduction, "_2")) +
       scale_color_gradientn(colors = colors_use, limits = c(na_cuttoff, NA), na.value = na_color) +
-      theme_cowplot()
+      cowplot::theme_cowplot()
     
   }
   
@@ -212,7 +212,8 @@ FeaturePlot_with_names <- function(seuratObj, features, name_by, reduction = "um
   
   cat(paste0("Recomended dimensions:\nwidth: ", plot_width*6, " inches\nheight: ", plot_height*5, " inches"))
   
-  return(plot_grid(plotlist = plot_list, ncol = plot_width))
+  final_plot <- ggalign::align_plots(!!!plot_list, ncol = plot_width)
+  return(return(final_plot))
 }
 
 flag_outlier_cells <- function(seuratObj, qc_vars, out_method = c("quantile_up", "quantile_down", "boxplot"), quantile_threshold = 0.99){
@@ -957,7 +958,7 @@ VariableFeaturePlot_SCT <- function(seuratObj, assay = "SCT", nFeat_label = 20, 
       geom_point(size = 0.8)+
       geom_text_repel(data = filter(to_plot, !is.na(label)), aes(label = label), show.legend = FALSE, min.segment.length = 0, color = "black")+
       scale_x_continuous(transform = "log10")+
-      theme_cowplot()+
+      cowplot::theme_cowplot()+
       ggtitle(paste0("SCT model for library: ", levels(factor(seuratObj$orig.ident))[i]))+
       scale_color_manual(values = c("black", "red"), labels = color_labels, name = NULL)+
       theme(legend.position = "top")
